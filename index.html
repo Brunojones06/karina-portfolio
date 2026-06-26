@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katrina — Cinematic Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;1,200;1,300&family=Montserrat:wght@100;200;300&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      /* Rich dark cinematic background — warm amber centre, cool edges */
+      background-color: #09080e;
+      background-image:
+        /* Fine film grain */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+        /* Coarse grain layer for depth */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.3' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.032'/%3E%3C/svg%3E"),
+        /* Warm amber glow — centre, like a lamp in a dark room */
+        radial-gradient(ellipse 82% 72% at 50% 50%, rgba(44, 24, 6, 0.92) 0%, transparent 66%),
+        /* Cool deep-blue wash across the top */
+        radial-gradient(ellipse 110% 48% at 50% 0%, rgba(4, 12, 30, 0.78) 0%, transparent 62%),
+        /* Deep burgundy — left edge */
+        radial-gradient(ellipse 46% 82% at 0% 50%, rgba(38, 4, 8, 0.72) 0%, transparent 56%),
+        /* Deep teal — right edge */
+        radial-gradient(ellipse 46% 82% at 100% 50%, rgba(4, 24, 18, 0.65) 0%, transparent 56%),
+        /* Subtle warm vignette bottom */
+        radial-gradient(ellipse 100% 40% at 50% 100%, rgba(30, 12, 4, 0.6) 0%, transparent 55%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Montserrat', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.042'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── Hero reels ── */
+    .reel {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      opacity: 0;
+      animation: fadeIn 1.6s ease 0.4s forwards;
+    }
+    .reel-left  { left:  -72px; }
+    .reel-right { right: -72px; }
+    .reel svg   { display: block; }
+    .reel-left  svg { animation: spinCW  13s linear infinite; }
+    .reel-right svg { animation: spinCCW 15s linear infinite; }
+
+    @keyframes spinCW  { to { transform: rotate( 360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Column layout ── */
+    .column {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* ── Auto-scrolling film strips (hero) ── */
+    .strip-outer {
+      width: 100%;
+      overflow: hidden;
+      background: #0b0b0b;
+      border-top: 1px solid #1e1e1e;
+      border-bottom: 1px solid #1e1e1e;
+      position: relative;
+    }
+    .strip-outer::before,
+    .strip-outer::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 140px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .strip-outer::before { left:  0; background: linear-gradient( 90deg, #000, transparent); }
+    .strip-outer::after  { right: 0; background: linear-gradient(-90deg, #000, transparent); }
+
+    .strip-inner {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Crect width='46' height='22' fill='%230b0b0b'/%3E%3Crect x='11' y='5' width='18' height='12' rx='2.5' fill='%23000'/%3E%3C/svg%3E") repeat-x top,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Crect width='46' height='22' fill='%230b0b0b'/%3E%3Crect x='11' y='5' width='18' height='12' rx='2.5' fill='%23000'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 46px 22px;
+    }
+
+    .strip-track {
+      display: flex;
+      gap: 5px;
+      padding: 24px 5px;
+      width: max-content;
+    }
+    .strip-top    .strip-track { animation: scrollL 28s linear infinite; }
+    .strip-bottom .strip-track { animation: scrollR 32s linear infinite; }
+
+    @keyframes scrollL { 0% { transform: translateX(0);    } 100% { transform: translateX(-50%); } }
+    @keyframes scrollR { 0% { transform: translateX(-50%); } 100% { transform: translateX(0);    } }
+
+    .frame {
+      flex: 0 0 auto;
+      width: 148px;
+      height: 96px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #000;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .frame img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      filter: saturate(1.2) contrast(1.06);
+      transition: filter 0.4s ease;
+    }
+    .frame:hover img { filter: saturate(1.4) contrast(1.1); }
+
+    /* ── Name area ── */
+    .name-area {
+      text-align: center;
+      padding: 2.8rem 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 200;
+      font-size: clamp(68px, 11vw, 152px);
+      letter-spacing: 0.24em;
+      color: #f2ede3;
+      text-transform: uppercase;
+      line-height: 1;
+      animation: riseIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    .divider {
+      width: 50px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #8a7e70, transparent);
+      margin: 1.6rem auto;
+      animation: riseIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+    }
+
+    .tagline {
+      font-weight: 200;
+      font-size: clamp(9px, 1.05vw, 13px);
+      letter-spacing: 0.48em;
+      color: #7a6e60;
+      text-transform: uppercase;
+      animation: riseIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    /* ── CTA Button ── */
+    .cta-btn {
+      display: inline-block;
+      margin-top: 2.4rem;
+      padding: 0.95rem 2.8rem;
+      border: 1px solid rgba(242, 237, 227, 0.22);
+      color: #f2ede3;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 200;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.5s ease, color 0.5s ease;
+      animation: riseIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+    }
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #f2ede3;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .cta-btn:hover::before   { transform: scaleX(1); }
+    .cta-btn:hover           { color: #000; border-color: #f2ede3; }
+    .cta-btn span            { position: relative; z-index: 1; }
+
+
+    /* ════════════════════════════════════════
+       GALLERY SECTION
+    ════════════════════════════════════════ */
+    .gallery {
+      padding: 7rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle colour wash over the gallery — slightly cooler than the hero */
+    .gallery::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 50%, rgba(6, 14, 28, 0.35) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(4, 10, 20, 0.3) 0%, rgba(20, 8, 4, 0.2) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Section header */
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 2;
+    }
+    .gallery-eyebrow {
+      display: block;
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: 0.55em;
+      color: #4a4540;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+    .gallery-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 200;
+      font-size: clamp(42px, 6vw, 80px);
+      letter-spacing: 0.18em;
+      color: #f2ede3;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .gallery-sub {
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: #4a4540;
+      text-transform: uppercase;
+      margin-top: 1.2rem;
+    }
+
+    /* Gallery reel decorations (fixed to section edges) */
+    .g-reel {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .g-reel-left  { left:  -80px; }
+    .g-reel-right { right: -80px; }
+    .g-reel svg   { display: block; }
+    .g-reel-left  svg { animation: spinCW  20s linear infinite; }
+    .g-reel-right svg { animation: spinCCW 24s linear infinite; }
+
+    /* ── Scrollable film strip ── */
+    .g-track-outer {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #222 #000;
+      position: relative;
+      z-index: 6;
+    }
+    .g-track-outer:active { cursor: grabbing; }
+    .g-track-outer::-webkit-scrollbar        { height: 3px; }
+    .g-track-outer::-webkit-scrollbar-track  { background: #000; }
+    .g-track-outer::-webkit-scrollbar-thumb  { background: #1e1e1e; border-radius: 2px; }
+
+    /* Edge fades */
+    .g-track-outer::before,
+    .g-track-outer::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 100px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .g-track-outer::before { left:  0; background: linear-gradient( 90deg, #000, transparent); }
+    .g-track-outer::after  { right: 0; background: linear-gradient(-90deg, #000, transparent); }
+
+    /* Film strip body with sprocket holes */
+    .g-strip-inner {
+      display: inline-block;
+      padding: 0 80px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='26'%3E%3Crect width='52' height='26' fill='%230b0b0b'/%3E%3Crect x='12' y='6' width='20' height='14' rx='3' fill='%23000'/%3E%3C/svg%3E") repeat-x top,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='26'%3E%3Crect width='52' height='26' fill='%230b0b0b'/%3E%3Crect x='12' y='6' width='20' height='14' rx='3' fill='%23000'/%3E%3C/svg%3E") repeat-x bottom;
+      background-size: 52px 26px;
+      background-color: #0b0b0b;
+      border-top: 1px solid #222;
+      border-bottom: 1px solid #222;
+    }
+
+    /* Row of clickable frames */
+    .g-frames {
+      display: flex;
+      gap: 8px;
+      padding: 28px 8px;
+    }
+
+    /* Individual gallery frame */
+    .g-frame {
+      flex: 0 0 auto;
+      width: 260px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .g-frame-photo {
+      width: 260px;
+      height: 172px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #111;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .g-frame-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      filter: saturate(1.1) contrast(1.04);
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+                  filter  0.55s ease;
+      pointer-events: none;
+    }
+    .g-frame:hover .g-frame-photo img {
+      transform: scale(1.06);
+      filter: saturate(1.3) contrast(1.08);
+    }
+
+    /* Frame number label */
+    .g-frame-num {
+      text-align: center;
+      margin-top: 0.6rem;
+      font-size: 8px;
+      letter-spacing: 0.3em;
+      color: #2e2e2e;
+      font-weight: 300;
+      transition: color 0.3s ease;
+    }
+    .g-frame:hover .g-frame-num { color: #5a5a5a; }
+
+    /* Expand icon overlay */
+    .g-frame-overlay {
+      position: absolute;
+      inset: 0 0 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .g-frame:hover .g-frame-overlay { opacity: 1; }
+    .g-frame-overlay svg {
+      width: 28px; height: 28px;
+      stroke: rgba(242, 237, 227, 0.7);
+      fill: none;
+      stroke-width: 1.5;
+      drop-shadow: 0 2px 8px #000;
+    }
+
+    /* Drag hint */
+    .drag-hint {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      margin-top: 1.8rem;
+      font-size: 8.5px;
+      letter-spacing: 0.45em;
+      color: #2e2b27;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .drag-hint::before,
+    .drag-hint::after {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: #2e2b27;
+    }
+
+
+    /* ════════════════════════════════════════
+       LIGHTBOX
+    ════════════════════════════════════════ */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lb-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      cursor: pointer;
+    }
+
+    .lb-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      max-width: 90vw;
+      max-height: 92vh;
+      transform: scale(0.94);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lightbox.open .lb-wrap { transform: scale(1); }
+
+    /* Sprocket strip above photo */
+    .lb-sprocket-top,
+    .lb-sprocket-bottom {
+      width: 100%;
+      height: 22px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='22'%3E%3Crect width='46' height='22' fill='%230d0d0d'/%3E%3Crect x='11' y='5' width='18' height='12' rx='2.5' fill='%23000'/%3E%3C/svg%3E") repeat-x center;
+      background-size: 46px 22px;
+      background-color: #0d0d0d;
+    }
+
+    /* Photo wrapper */
+    .lb-photo-wrap {
+      background: #0d0d0d;
+      line-height: 0;
+      overflow: hidden;
+    }
+    .lb-photo {
+      display: block;
+      max-width: 88vw;
+      max-height: 72vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: opacity 0.22s ease;
+    }
+    .lb-photo.fading { opacity: 0; }
+
+    /* Controls row */
+    .lb-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0 0;
+    }
+
+    .lb-btn {
+      background: none;
+      border: 1px solid rgba(242, 237, 227, 0.15);
+      color: #f2ede3;
+      font-size: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.3s ease, background 0.3s ease;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .lb-btn:hover {
+      border-color: rgba(242, 237, 227, 0.5);
+      background: rgba(242, 237, 227, 0.06);
+    }
+
+    .lb-counter {
+      font-size: 9px;
+      letter-spacing: 0.45em;
+      color: #5a5048;
+      text-transform: uppercase;
+    }
+
+    /* Close button (top-right of screen) */
+    .lb-close-btn {
+      position: fixed;
+      top: 1.6rem;
+      right: 1.8rem;
+      z-index: 9001;
+      background: none;
+      border: 1px solid rgba(242, 237, 227, 0.15);
+      color: #f2ede3;
+      font-size: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+    }
+    .lb-close-btn:hover {
+      border-color: rgba(242, 237, 227, 0.5);
+      transform: rotate(90deg);
+    }
+
+
+    /* ════════════════════════════════════════
+       SCROLL REVEAL
+    ════════════════════════════════════════ */
+    .sr {
+      opacity: 0;
+      transform: translateY(16px);
+      transition:
+        opacity   0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sr.sr-v { opacity: 1; transform: translateY(0); }
+    .sr-d1   { transition-delay: 0.12s; }
+    .sr-d2   { transition-delay: 0.25s; }
+    .sr-d3   { transition-delay: 0.38s; }
+    .sr-d4   { transition-delay: 0.52s; }
+    @media (prefers-reduced-motion: reduce) {
+      .sr { opacity: 1; transform: none; transition: none; }
+    }
+
+
+    /* ════════════════════════════════════════
+       SITE NAV
+    ════════════════════════════════════════ */
+    .site-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.3rem 2.2rem;
+      transition: background 0.45s ease, border-color 0.45s ease;
+    }
+    .site-nav.scrolled {
+      background: rgba(9, 8, 14, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(242, 237, 227, 0.07);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 200;
+      font-size: 1.1rem;
+      letter-spacing: 0.3em;
+      color: #f2ede3;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-right { position: relative; }
+
+    .nav-toggle {
+      background: none;
+      border: 1px solid rgba(242, 237, 227, 0.2);
+      color: #a09488;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8px;
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      padding: 0.55rem 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+    .nav-toggle:hover {
+      border-color: rgba(242, 237, 227, 0.45);
+      color: #f2ede3;
+    }
+
+    .nav-chevron {
+      width: 10px; height: 10px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .nav-toggle.open .nav-chevron { transform: rotate(180deg); }
+
+    .nav-dropdown {
+      position: absolute;
+      top: calc(100% + 0.65rem);
+      right: 0;
+      min-width: 155px;
+      background: rgba(9, 8, 14, 0.97);
+      border: 1px solid rgba(242, 237, 227, 0.1);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .nav-dropdown.open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.85rem 1.6rem;
+      font-size: 8px;
+      letter-spacing: 0.48em;
+      color: #5a5248;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-weight: 300;
+      transition: color 0.25s ease, background 0.25s ease;
+      border-bottom: 1px solid rgba(242, 237, 227, 0.05);
+    }
+    .nav-link:last-child { border-bottom: none; }
+    .nav-link:hover,
+    .nav-link.active { color: #f2ede3; background: rgba(242, 237, 227, 0.04); }
+
+    /* Gallery section CTA button */
+    .gallery-cta-wrap {
+      text-align: center;
+      margin-top: 3.2rem;
+      position: relative;
+      z-index: 2;
+    }
+    .gallery-cta-wrap .cta-btn { animation: none; opacity: 1; transform: none; }
+
+    /* ════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .frame       { width: 116px; height: 76px; }
+      .strip-track { padding: 22px 4px; gap: 4px; }
+      .reel-left   { left: -82px; }
+      .reel-right  { right: -82px; }
+      .g-frame          { width: 200px; }
+      .g-frame-photo    { width: 200px; height: 132px; }
+      .g-reel-left  { left:  -88px; }
+      .g-reel-right { right: -88px; }
+    }
+
+    @media (max-width: 600px) {
+      .frame { width: 82px; height: 54px; }
+      .strip-track { padding: 18px 3px; gap: 3px; }
+      .reel   { display: none; }
+      .g-reel { display: none; }
+      .strip-outer::before,
+      .strip-outer::after { width: 40px; }
+      .g-frame          { width: 160px; }
+      .g-frame-photo    { width: 160px; height: 106px; }
+      .g-track-outer::before,
+      .g-track-outer::after { width: 40px; }
+      .lb-photo { max-width: 94vw; max-height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SITE NAV
+══════════════════════════════════════════ -->
+<nav class="site-nav" id="siteNav">
+  <a href="index.html" class="nav-logo">Katrina</a>
+  <div class="nav-right">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navDropdown">
+      <span>Menu</span>
+      <svg class="nav-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="nav-dropdown" id="navDropdown" role="menu">
+      <a href="index.html"         class="nav-link active" role="menuitem">Home</a>
+      <a href="index.html#gallery" class="nav-link"        role="menuitem">Gallery</a>
+      <a href="about.html"         class="nav-link"        role="menuitem">About</a>
+      <a href="contact.html"       class="nav-link"        role="menuitem">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero">
+
+  <div class="reel reel-left" aria-hidden="true">
+    <svg width="190" height="190" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="97" fill="#0c0c0c" stroke="#202020" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="91" fill="none" stroke="#191919" stroke-width="1"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#171717" stroke-width="1"/>
+      <circle cx="100" cy="100" r="77" fill="none" stroke="#151515" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#131313" stroke-width="1"/>
+      <circle cx="100" cy="100" r="44" fill="#0a0a0a" stroke="#232323" stroke-width="1.5"/>
+      <g stroke="#1c1c1c" stroke-width="9" stroke-linecap="round">
+        <line x1="100" y1="58" x2="100" y2="12"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(60 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(120 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(180 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(240 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(300 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="26" fill="#080808" stroke="#282828" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="10" fill="#000" stroke="#1c1c1c" stroke-width="1"/>
+      <g fill="#000">
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(0   100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(30  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(60  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(90  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(120 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(150 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(180 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(210 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(240 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(270 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(300 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(330 100 100)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="reel reel-right" aria-hidden="true">
+    <svg width="190" height="190" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="97" fill="#0c0c0c" stroke="#202020" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="91" fill="none" stroke="#191919" stroke-width="1"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#171717" stroke-width="1"/>
+      <circle cx="100" cy="100" r="77" fill="none" stroke="#151515" stroke-width="1"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#131313" stroke-width="1"/>
+      <circle cx="100" cy="100" r="44" fill="#0a0a0a" stroke="#232323" stroke-width="1.5"/>
+      <g stroke="#1c1c1c" stroke-width="9" stroke-linecap="round">
+        <line x1="100" y1="58" x2="100" y2="12"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(60 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(120 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(180 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(240 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(300 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="26" fill="#080808" stroke="#282828" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="10" fill="#000" stroke="#1c1c1c" stroke-width="1"/>
+      <g fill="#000">
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(0   100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(30  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(60  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(90  100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(120 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(150 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(180 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(210 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(240 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(270 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(300 100 100)"/>
+        <rect x="93" y="3" width="14" height="8" rx="1.5" transform="rotate(330 100 100)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="column">
+
+    <div class="strip-outer strip-top">
+      <div class="strip-inner">
+        <div class="strip-track">
+          <div class="frame"><img src="https://picsum.photos/seed/kt01/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt02/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt03/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt04/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt05/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt06/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt07/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt08/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt09/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt10/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt11/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt12/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt01/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt02/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt03/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt04/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt05/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt06/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt07/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt08/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt09/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt10/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt11/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt12/300/194" alt=""></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="name-area">
+      <h1 class="hero-name">Katrina</h1>
+      <div class="divider"></div>
+      <p class="tagline">Every frame, a feeling.</p>
+      <a href="#gallery" class="cta-btn"><span>View the Reel</span></a>
+    </div>
+
+    <div class="strip-outer strip-bottom">
+      <div class="strip-inner">
+        <div class="strip-track">
+          <div class="frame"><img src="https://picsum.photos/seed/kt13/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt14/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt15/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt16/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt17/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt18/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt19/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt20/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt21/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt22/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt23/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt24/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt13/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt14/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt15/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt16/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt17/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt18/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt19/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt20/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt21/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt22/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt23/300/194" alt=""></div>
+          <div class="frame"><img src="https://picsum.photos/seed/kt24/300/194" alt=""></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     GALLERY
+══════════════════════════════════════════ -->
+<section class="gallery" id="gallery">
+
+  <!-- Decorative reel left -->
+  <div class="g-reel g-reel-left" aria-hidden="true">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="97" fill="#0c0c0c" stroke="#1e1e1e" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#181818" stroke-width="1"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="#161616" stroke-width="1"/>
+      <circle cx="100" cy="100" r="74" fill="none" stroke="#141414" stroke-width="1"/>
+      <circle cx="100" cy="100" r="44" fill="#0a0a0a" stroke="#222" stroke-width="1.5"/>
+      <g stroke="#1a1a1a" stroke-width="9" stroke-linecap="round">
+        <line x1="100" y1="58" x2="100" y2="12"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(60 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(120 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(180 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(240 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(300 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="26" fill="#080808" stroke="#262626" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="10" fill="#000" stroke="#1a1a1a" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Decorative reel right -->
+  <div class="g-reel g-reel-right" aria-hidden="true">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="97" fill="#0c0c0c" stroke="#1e1e1e" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#181818" stroke-width="1"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="#161616" stroke-width="1"/>
+      <circle cx="100" cy="100" r="74" fill="none" stroke="#141414" stroke-width="1"/>
+      <circle cx="100" cy="100" r="44" fill="#0a0a0a" stroke="#222" stroke-width="1.5"/>
+      <g stroke="#1a1a1a" stroke-width="9" stroke-linecap="round">
+        <line x1="100" y1="58" x2="100" y2="12"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(60 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(120 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(180 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(240 100 100)"/>
+        <line x1="100" y1="58" x2="100" y2="12" transform="rotate(300 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="26" fill="#080808" stroke="#262626" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="10" fill="#000" stroke="#1a1a1a" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="gallery-header">
+    <span class="gallery-eyebrow sr">Gallery</span>
+    <h2 class="gallery-title sr sr-d1">The Reel</h2>
+    <p class="gallery-sub sr sr-d2">Twelve frames, infinite stories.</p>
+  </div>
+
+  <!-- Scrollable film strip -->
+  <div class="g-track-outer sr sr-d3" id="galleryTrack">
+    <div class="g-strip-inner">
+      <div class="g-frames" id="gFrames">
+
+        <div class="g-frame" data-index="0">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg01/520/344" alt="Gallery 1" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">001</div>
+        </div>
+
+        <div class="g-frame" data-index="1">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg02/520/344" alt="Gallery 2" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">002</div>
+        </div>
+
+        <div class="g-frame" data-index="2">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg03/520/344" alt="Gallery 3" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">003</div>
+        </div>
+
+        <div class="g-frame" data-index="3">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg04/520/344" alt="Gallery 4" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">004</div>
+        </div>
+
+        <div class="g-frame" data-index="4">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg05/520/344" alt="Gallery 5" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">005</div>
+        </div>
+
+        <div class="g-frame" data-index="5">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg06/520/344" alt="Gallery 6" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">006</div>
+        </div>
+
+        <div class="g-frame" data-index="6">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg07/520/344" alt="Gallery 7" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">007</div>
+        </div>
+
+        <div class="g-frame" data-index="7">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg08/520/344" alt="Gallery 8" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">008</div>
+        </div>
+
+        <div class="g-frame" data-index="8">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg09/520/344" alt="Gallery 9" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">009</div>
+        </div>
+
+        <div class="g-frame" data-index="9">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg10/520/344" alt="Gallery 10" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">010</div>
+        </div>
+
+        <div class="g-frame" data-index="10">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg11/520/344" alt="Gallery 11" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">011</div>
+        </div>
+
+        <div class="g-frame" data-index="11">
+          <div class="g-frame-photo"><img src="https://picsum.photos/seed/kg12/520/344" alt="Gallery 12" draggable="false"></div>
+          <div class="g-frame-overlay"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+          <div class="g-frame-num">012</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <p class="drag-hint sr sr-d4">drag to explore</p>
+
+  <div class="gallery-cta-wrap sr sr-d4">
+    <a href="contact.html" class="cta-btn"><span>Get in Touch</span></a>
+  </div>
+
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     LIGHTBOX
+══════════════════════════════════════════ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-backdrop" id="lbBackdrop"></div>
+
+  <button class="lb-close-btn" id="lbClose" aria-label="Close">✕</button>
+
+  <div class="lb-wrap">
+    <div class="lb-sprocket-top"></div>
+    <div class="lb-photo-wrap">
+      <img class="lb-photo" id="lbPhoto" src="" alt="Gallery photo">
+    </div>
+    <div class="lb-sprocket-bottom"></div>
+    <div class="lb-controls">
+      <button class="lb-btn" id="lbPrev" aria-label="Previous photo">‹</button>
+      <span class="lb-counter" id="lbCounter">01 / 12</span>
+      <button class="lb-btn" id="lbNext" aria-label="Next photo">›</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function () {
+
+  /* ── Gallery photos (same seed, full size for lightbox) ── */
+  const SEEDS = ['kg01','kg02','kg03','kg04','kg05','kg06',
+                 'kg07','kg08','kg09','kg10','kg11','kg12'];
+  const thumbUrl = s => `https://picsum.photos/seed/${s}/520/344`;
+  const fullUrl  = s => `https://picsum.photos/seed/${s}/1400/920`;
+
+  /* ════════════════════════════════════
+     DRAG-TO-SCROLL on gallery strip
+  ════════════════════════════════════ */
+  const track = document.getElementById('galleryTrack');
+  let dragging = false, startX = 0, scrollOrigin = 0, moved = false;
+
+  track.addEventListener('mousedown', e => {
+    dragging = true;
+    moved    = false;
+    startX   = e.pageX;
+    scrollOrigin = track.scrollLeft;
+    track.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.pageX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    track.scrollLeft = scrollOrigin - dx;
+  });
+
+  window.addEventListener('mouseup', () => {
+    dragging = false;
+    track.style.cursor = 'grab';
+  });
+
+  /* Touch drag */
+  track.addEventListener('touchstart', e => {
+    startX       = e.touches[0].pageX;
+    scrollOrigin = track.scrollLeft;
+    moved        = false;
+  }, { passive: true });
+
+  track.addEventListener('touchmove', e => {
+    const dx = e.touches[0].pageX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    track.scrollLeft = scrollOrigin - dx;
+  }, { passive: true });
+
+  /* ════════════════════════════════════
+     LIGHTBOX
+  ════════════════════════════════════ */
+  const lb       = document.getElementById('lightbox');
+  const lbPhoto  = document.getElementById('lbPhoto');
+  const lbCount  = document.getElementById('lbCounter');
+  let current = 0;
+
+  function setPhoto(idx, animate) {
+    current = (idx + SEEDS.length) % SEEDS.length;
+    if (animate) {
+      lbPhoto.classList.add('fading');
+      setTimeout(() => {
+        lbPhoto.src = fullUrl(SEEDS[current]);
+        lbPhoto.onload = () => lbPhoto.classList.remove('fading');
+      }, 220);
+    } else {
+      lbPhoto.src = fullUrl(SEEDS[current]);
+    }
+    lbCount.textContent =
+      String(current + 1).padStart(2, '0') + ' / 12';
+  }
+
+  function openLightbox(idx) {
+    setPhoto(idx, false);
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* Open on frame click — only if not dragging */
+  document.querySelectorAll('.g-frame').forEach(frame => {
+    frame.addEventListener('click', () => {
+      if (moved) return;
+      openLightbox(parseInt(frame.dataset.index, 10));
+    });
+  });
+
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbBackdrop').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', () => setPhoto(current - 1, true));
+  document.getElementById('lbNext').addEventListener('click', () => setPhoto(current + 1, true));
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape')      closeLightbox();
+    if (e.key === 'ArrowLeft')   setPhoto(current - 1, true);
+    if (e.key === 'ArrowRight')  setPhoto(current + 1, true);
+  });
+
+  /* Swipe in lightbox */
+  let lbTouchX = 0;
+  lbPhoto.addEventListener('touchstart', e => {
+    lbTouchX = e.touches[0].pageX;
+  }, { passive: true });
+  lbPhoto.addEventListener('touchend', e => {
+    const dx = lbTouchX - e.changedTouches[0].pageX;
+    if (Math.abs(dx) > 50) setPhoto(dx > 0 ? current + 1 : current - 1, true);
+  }, { passive: true });
+
+})();
+</script>
+
+<script>
+/* ── Nav dropdown + scroll behaviour ── */
+(function () {
+  const nav      = document.getElementById('siteNav');
+  const toggle   = document.getElementById('navToggle');
+  const dropdown = document.getElementById('navDropdown');
+
+  toggle.addEventListener('click', () => {
+    const open = dropdown.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', e => {
+    if (!nav.contains(e.target)) {
+      dropdown.classList.remove('open');
+      toggle.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+})();
+</script>
+
+<script>
+/* ── Scroll reveal ── */
+(function () {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('sr-v');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.sr').forEach(function (el) { io.observe(el); });
+})();
+</script>
+
+</body>
+</html>
